@@ -1,0 +1,319 @@
+{
+  "start_epoch": 1784390589,
+  "end_epoch": 1784392400,
+  "range_seconds": 1831,
+  "rows": [
+    {
+      "namespace": "kube-system",
+      "pod": "kube-apiserver-minikube",
+      "avg_cpu_millicores": 64.40969349889126,
+      "peak_cpu_millicores": 91.58518071585677,
+      "avg_mem_mib": 690.7418032786885,
+      "peak_mem_mib": 739.8828125
+    },
+    {
+      "namespace": "logging",
+      "pod": "kibana-6bf5f44c45-vtl95",
+      "avg_cpu_millicores": 35.68449482465996,
+      "peak_cpu_millicores": 88.77266264646762,
+      "avg_mem_mib": 610.4089075307377,
+      "peak_mem_mib": 657.61328125
+    },
+    {
+      "namespace": "logging",
+      "pod": "elasticsearch-0",
+      "avg_cpu_millicores": 38.053306407533846,
+      "peak_cpu_millicores": 67.88356164383546,
+      "avg_mem_mib": 1031.063428534836,
+      "peak_mem_mib": 1033.828125
+    },
+    {
+      "namespace": "argocd",
+      "pod": "argocd-application-controller-0",
+      "avg_cpu_millicores": 6.982238328475306,
+      "peak_cpu_millicores": 46.778892692716326,
+      "avg_mem_mib": 180.08865906762296,
+      "peak_mem_mib": 217.6484375
+    },
+    {
+      "namespace": "logging",
+      "pod": "loki-promtail-b8zjv",
+      "avg_cpu_millicores": 36.74800274433974,
+      "peak_cpu_millicores": 46.15690164626429,
+      "avg_mem_mib": 50.32985399590164,
+      "peak_mem_mib": 51.46484375
+    },
+    {
+      "namespace": "logging",
+      "pod": "fluent-bit-kpswh",
+      "avg_cpu_millicores": 25.104619557109736,
+      "peak_cpu_millicores": 41.70052634890002,
+      "avg_mem_mib": 37.29373719262295,
+      "peak_mem_mib": 38.515625
+    },
+    {
+      "namespace": "kube-system",
+      "pod": "etcd-minikube",
+      "avg_cpu_millicores": 31.68288449843122,
+      "peak_cpu_millicores": 36.89073781413668,
+      "avg_mem_mib": 117.24875128073771,
+      "peak_mem_mib": 120.15625
+    },
+    {
+      "namespace": "app",
+      "pod": "frontend-c979b9476-x2qx6",
+      "avg_cpu_millicores": 15.799690036394667,
+      "peak_cpu_millicores": 32.88196896487644,
+      "avg_mem_mib": 7.808561731557377,
+      "peak_mem_mib": 8.3046875
+    },
+    {
+      "namespace": "app",
+      "pod": "frontend-c979b9476-nzlks",
+      "avg_cpu_millicores": 15.368408091080767,
+      "peak_cpu_millicores": 29.970551332201694,
+      "avg_mem_mib": 13.665951588114755,
+      "peak_mem_mib": 14.05078125
+    },
+    {
+      "namespace": "monitoring",
+      "pod": "prometheus-monitoring-kube-prometheus-prometheus-0",
+      "avg_cpu_millicores": 19.791991686984723,
+      "peak_cpu_millicores": 25.36321249922806,
+      "avg_mem_mib": 409.7097848360656,
+      "peak_mem_mib": 422.671875
+    },
+    {
+      "namespace": "kube-system",
+      "pod": "kube-controller-manager-minikube",
+      "avg_cpu_millicores": 17.800465408282054,
+      "peak_cpu_millicores": 23.797818165357704,
+      "avg_mem_mib": 133.256115522541,
+      "peak_mem_mib": 149.26171875
+    },
+    {
+      "namespace": "monitoring",
+      "pod": "monitoring-grafana-5fb58d7f6f-kflnw",
+      "avg_cpu_millicores": 12.602258723850031,
+      "peak_cpu_millicores": 16.911696969696845,
+      "avg_mem_mib": 542.9215227971312,
+      "peak_mem_mib": 544.3359375
+    },
+    {
+      "namespace": "database",
+      "pod": "pg-baseline-postgresql-0",
+      "avg_cpu_millicores": 12.30980668681446,
+      "peak_cpu_millicores": 15.108645753634633,
+      "avg_mem_mib": 178.13492571721312,
+      "peak_mem_mib": 178.8125
+    },
+    {
+      "namespace": "logging",
+      "pod": "loki-0",
+      "avg_cpu_millicores": 6.864611544860491,
+      "peak_cpu_millicores": 14.074602459890524,
+      "avg_mem_mib": 93.46193007172131,
+      "peak_mem_mib": 113.1953125
+    },
+    {
+      "namespace": "kube-system",
+      "pod": "kube-scheduler-minikube",
+      "avg_cpu_millicores": 9.396065293970965,
+      "peak_cpu_millicores": 10.209811118944081,
+      "avg_mem_mib": 71.81099513319673,
+      "peak_mem_mib": 72.1875
+    },
+    {
+      "namespace": "argocd",
+      "pod": "argocd-redis-7858d89dd5-44d9n",
+      "avg_cpu_millicores": 5.99433437013446,
+      "peak_cpu_millicores": 6.322501894098834,
+      "avg_mem_mib": 28.019819415983605,
+      "peak_mem_mib": 28.265625
+    },
+    {
+      "namespace": "cicd",
+      "pod": "jenkins-6f955c79b6-pl5fs",
+      "avg_cpu_millicores": 2.1027094520289893,
+      "peak_cpu_millicores": 4.825230998836764,
+      "avg_mem_mib": 332.60357966188525,
+      "peak_mem_mib": 341.69140625
+    },
+    {
+      "namespace": "monitoring",
+      "pod": "monitoring-kube-prometheus-operator-7f87f6796-czh59",
+      "avg_cpu_millicores": 3.8019426560591723,
+      "peak_cpu_millicores": 4.822943897044031,
+      "avg_mem_mib": 75.00938140368852,
+      "peak_mem_mib": 75.97265625
+    },
+    {
+      "namespace": "monitoring",
+      "pod": "monitoring-prometheus-node-exporter-77qfp",
+      "avg_cpu_millicores": 2.6319851570417216,
+      "peak_cpu_millicores": 4.604736015464544,
+      "avg_mem_mib": 26.152087602459016,
+      "peak_mem_mib": 26.9921875
+    },
+    {
+      "namespace": "kube-system",
+      "pod": "metrics-server-9d74bb658-gqgrt",
+      "avg_cpu_millicores": 3.7792263046215373,
+      "peak_cpu_millicores": 4.294910305718556,
+      "avg_mem_mib": 74.30254226434427,
+      "peak_mem_mib": 74.88671875
+    },
+    {
+      "namespace": "kube-system",
+      "pod": "coredns-7d764666f9-6d96d",
+      "avg_cpu_millicores": 2.9203927362507542,
+      "peak_cpu_millicores": 3.512438791017036,
+      "avg_mem_mib": 74.17847079918033,
+      "peak_mem_mib": 76.11328125
+    },
+    {
+      "namespace": "logging",
+      "pod": "elasticsearch-exporter-77fb97c57c-xlh28",
+      "avg_cpu_millicores": 1.968899068235973,
+      "peak_cpu_millicores": 2.8445703973155085,
+      "avg_mem_mib": 9.812660092213115,
+      "peak_mem_mib": 11.65625
+    },
+    {
+      "namespace": "kube-system",
+      "pod": "storage-provisioner",
+      "avg_cpu_millicores": 2.26973628323473,
+      "peak_cpu_millicores": 2.6869393097723644,
+      "avg_mem_mib": 34.22467341188525,
+      "peak_mem_mib": 34.90234375
+    },
+    {
+      "namespace": "argocd",
+      "pod": "argocd-server-5685695bdd-mhmmr",
+      "avg_cpu_millicores": 1.733930282079762,
+      "peak_cpu_millicores": 2.297996948668738,
+      "avg_mem_mib": 27.566438268442624,
+      "peak_mem_mib": 27.93359375
+    },
+    {
+      "namespace": "kube-system",
+      "pod": "kube-proxy-hnzhn",
+      "avg_cpu_millicores": 0.8079093581143404,
+      "peak_cpu_millicores": 2.2125538738076265,
+      "avg_mem_mib": 62.28374743852459,
+      "peak_mem_mib": 64.66796875
+    },
+    {
+      "namespace": "ingress-nginx",
+      "pod": "ingress-nginx-controller-596f8778bc-r8n27",
+      "avg_cpu_millicores": 1.8111674069300678,
+      "peak_cpu_millicores": 2.2054285146152313,
+      "avg_mem_mib": 155.0487000512295,
+      "peak_mem_mib": 156.3984375
+    },
+    {
+      "namespace": "argocd",
+      "pod": "argocd-repo-server-6bc6cbd7b-8rg6j",
+      "avg_cpu_millicores": 1.3587790927732646,
+      "peak_cpu_millicores": 2.197452965376971,
+      "avg_mem_mib": 68.34109246926229,
+      "peak_mem_mib": 69.90234375
+    },
+    {
+      "namespace": "monitoring",
+      "pod": "monitoring-kube-state-metrics-b55bfdbfc-9tqbx",
+      "avg_cpu_millicores": 1.3416634945526609,
+      "peak_cpu_millicores": 2.0968677342668345,
+      "avg_mem_mib": 69.5308337602459,
+      "peak_mem_mib": 69.921875
+    },
+    {
+      "namespace": "monitoring",
+      "pod": "alertmanager-monitoring-kube-prometheus-alertmanager-0",
+      "avg_cpu_millicores": 1.0890167773984456,
+      "peak_cpu_millicores": 1.5487536573748577,
+      "avg_mem_mib": 88.70229252049181,
+      "peak_mem_mib": 91.703125
+    },
+    {
+      "namespace": "argocd",
+      "pod": "argocd-applicationset-controller-6959ff54fc-2tbk9",
+      "avg_cpu_millicores": 0.7467238145464004,
+      "peak_cpu_millicores": 1.2716718266253897,
+      "avg_mem_mib": 75.11920466188525,
+      "peak_mem_mib": 75.4140625
+    },
+    {
+      "namespace": "app",
+      "pod": "backend-ff66d88f-2pwk4",
+      "avg_cpu_millicores": 0.4224035697652926,
+      "peak_cpu_millicores": 0.622472823326221,
+      "avg_mem_mib": 16.281185963114755,
+      "peak_mem_mib": 18.51953125
+    },
+    {
+      "namespace": "argocd",
+      "pod": "argocd-notifications-controller-5f57f69879-4sgqx",
+      "avg_cpu_millicores": 0.27178377814872734,
+      "peak_cpu_millicores": 0.6170173036225574,
+      "avg_mem_mib": 20.50630763319672,
+      "peak_mem_mib": 20.99609375
+    },
+    {
+      "namespace": "app",
+      "pod": "frontend-c979b9476-q6nxw",
+      "avg_cpu_millicores": 0.20710639004855708,
+      "peak_cpu_millicores": 0.45373153017781115,
+      "avg_mem_mib": 7.203125,
+      "peak_mem_mib": 7.21875
+    },
+    {
+      "namespace": "argocd",
+      "pod": "argocd-dex-server-6f74798d97-9kb7j",
+      "avg_cpu_millicores": 0.15107073394866197,
+      "peak_cpu_millicores": 0.43982094612491346,
+      "avg_mem_mib": 106.30616034836065,
+      "peak_mem_mib": 106.640625
+    },
+    {
+      "namespace": "app",
+      "pod": "frontend-c979b9476-j9f2m",
+      "avg_cpu_millicores": 0.0,
+      "peak_cpu_millicores": 0.0,
+      "avg_mem_mib": 7.1015625,
+      "peak_mem_mib": 7.1015625
+    },
+    {
+      "namespace": "app",
+      "pod": "frontend-556cd9f9cb-58spt",
+      "avg_cpu_millicores": 0.0,
+      "peak_cpu_millicores": 0.0,
+      "avg_mem_mib": 0.3125,
+      "peak_mem_mib": 0.3125
+    },
+    {
+      "namespace": "app",
+      "pod": "backend-6597fbc57f-l7vwd",
+      "avg_cpu_millicores": 0.0,
+      "peak_cpu_millicores": 0.0,
+      "avg_mem_mib": 0.30859375,
+      "peak_mem_mib": 0.30859375
+    },
+    {
+      "namespace": "app",
+      "pod": "frontend-556cd9f9cb-gqz5c",
+      "avg_cpu_millicores": 0.0,
+      "peak_cpu_millicores": 0.0,
+      "avg_mem_mib": 0.3046875,
+      "peak_mem_mib": 0.3046875
+    },
+    {
+      "namespace": "app",
+      "pod": "frontend-556cd9f9cb-rvljl",
+      "avg_cpu_millicores": 0.0,
+      "peak_cpu_millicores": 0.0,
+      "avg_mem_mib": 0.3046875,
+      "peak_mem_mib": 0.3046875
+    }
+  ]
+}

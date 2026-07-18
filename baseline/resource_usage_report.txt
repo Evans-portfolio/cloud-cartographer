@@ -1,0 +1,55 @@
+Performance Baseline - Resource Usage Report
+Test window: 2026-07-18T16:03:09+00:00  ->  2026-07-18T16:33:20+00:00  (1831s)
+Covers: pgbench run + k6 30-min ramp load test (10->200 VUs)
+
+NAMESPACE    POD                                            AVG_CPU(mcores)  PEAK_CPU(mcores)  AVG_MEM(MiB)  PEAK_MEM(MiB)
+--------------------------------------------------------------------------------------------------------------------------
+kube-system  kube-apiserver-minikube                                  64.41             91.59        690.74         739.88
+logging      kibana-6bf5f44c45-vtl95                                  35.68             88.77        610.41         657.61
+logging      elasticsearch-0                                          38.05             67.88       1031.06        1033.83
+argocd       argocd-application-controller-0                           6.98             46.78        180.09         217.65
+logging      loki-promtail-b8zjv                                      36.75             46.16         50.33          51.46
+logging      fluent-bit-kpswh                                         25.10             41.70         37.29          38.52
+kube-system  etcd-minikube                                            31.68             36.89        117.25         120.16
+app          frontend-c979b9476-x2qx6                                 15.80             32.88          7.81           8.30
+app          frontend-c979b9476-nzlks                                 15.37             29.97         13.67          14.05
+monitoring   prometheus-monitoring-kube-prometheus-prometheus-0            19.79             25.36        409.71         422.67
+kube-system  kube-controller-manager-minikube                         17.80             23.80        133.26         149.26
+monitoring   monitoring-grafana-5fb58d7f6f-kflnw                      12.60             16.91        542.92         544.34
+database     pg-baseline-postgresql-0                                 12.31             15.11        178.13         178.81
+logging      loki-0                                                    6.86             14.07         93.46         113.20
+kube-system  kube-scheduler-minikube                                   9.40             10.21         71.81          72.19
+argocd       argocd-redis-7858d89dd5-44d9n                             5.99              6.32         28.02          28.27
+cicd         jenkins-6f955c79b6-pl5fs                                  2.10              4.83        332.60         341.69
+monitoring   monitoring-kube-prometheus-operator-7f87f6796-czh59             3.80              4.82         75.01          75.97
+monitoring   monitoring-prometheus-node-exporter-77qfp                 2.63              4.60         26.15          26.99
+kube-system  metrics-server-9d74bb658-gqgrt                            3.78              4.29         74.30          74.89
+kube-system  coredns-7d764666f9-6d96d                                  2.92              3.51         74.18          76.11
+logging      elasticsearch-exporter-77fb97c57c-xlh28                   1.97              2.84          9.81          11.66
+kube-system  storage-provisioner                                       2.27              2.69         34.22          34.90
+argocd       argocd-server-5685695bdd-mhmmr                            1.73              2.30         27.57          27.93
+kube-system  kube-proxy-hnzhn                                          0.81              2.21         62.28          64.67
+ingress-nginx ingress-nginx-controller-596f8778bc-r8n27                 1.81              2.21        155.05         156.40
+argocd       argocd-repo-server-6bc6cbd7b-8rg6j                        1.36              2.20         68.34          69.90
+monitoring   monitoring-kube-state-metrics-b55bfdbfc-9tqbx             1.34              2.10         69.53          69.92
+monitoring   alertmanager-monitoring-kube-prometheus-alertmanager-0             1.09              1.55         88.70          91.70
+argocd       argocd-applicationset-controller-6959ff54fc-2tbk9             0.75              1.27         75.12          75.41
+app          backend-ff66d88f-2pwk4                                    0.42              0.62         16.28          18.52
+argocd       argocd-notifications-controller-5f57f69879-4sgqx             0.27              0.62         20.51          21.00
+app          frontend-c979b9476-q6nxw                                  0.21              0.45          7.20           7.22
+argocd       argocd-dex-server-6f74798d97-9kb7j                        0.15              0.44        106.31         106.64
+app          frontend-c979b9476-j9f2m                                  0.00              0.00          7.10           7.10
+app          frontend-556cd9f9cb-58spt                                 0.00              0.00          0.31           0.31
+app          backend-6597fbc57f-l7vwd                                  0.00              0.00          0.31           0.31
+app          frontend-556cd9f9cb-gqz5c                                 0.00              0.00          0.30           0.30
+app          frontend-556cd9f9cb-rvljl                                 0.00              0.00          0.30           0.30
+
+Per-namespace totals:
+  logging      avg_cpu=   144.42mc  peak_cpu=   261.43mc  avg_mem=  1832.37MiB  peak_mem=  1906.27MiB
+  kube-system  avg_cpu=   133.07mc  peak_cpu=   175.19mc  avg_mem=  1258.05MiB  peak_mem=  1332.06MiB
+  app          avg_cpu=    31.80mc  peak_cpu=    63.93mc  avg_mem=    53.29MiB  peak_mem=    56.43MiB
+  argocd       avg_cpu=    17.24mc  peak_cpu=    59.93mc  avg_mem=   505.95MiB  peak_mem=   546.80MiB
+  monitoring   avg_cpu=    41.26mc  peak_cpu=    55.35mc  avg_mem=  1212.03MiB  peak_mem=  1231.60MiB
+  database     avg_cpu=    12.31mc  peak_cpu=    15.11mc  avg_mem=   178.13MiB  peak_mem=   178.81MiB
+  cicd         avg_cpu=     2.10mc  peak_cpu=     4.83mc  avg_mem=   332.60MiB  peak_mem=   341.69MiB
+  ingress-nginx avg_cpu=     1.81mc  peak_cpu=     2.21mc  avg_mem=   155.05MiB  peak_mem=   156.40MiB
