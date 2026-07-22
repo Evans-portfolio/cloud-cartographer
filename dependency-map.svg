@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 960" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#37474f"/>
+    </marker>
+    <marker id="arrb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8d6e63"/>
+    </marker>
+  </defs>
+  <rect width="1500" height="960" fill="#fcfcfa"/>
+  <text x="40" y="42" font-size="24" font-weight="bold" fill="#263238">Cloud Cartographer — Service Dependency Map</text>
+  <text x="40" y="64" font-size="13" fill="#546e7a">Sample application + monitoring stack · target cloud topology (test + prod + shared) · solid = runtime dependency · dashed = deploy-time / control</text>
+
+  <!-- ================= SHARED RESOURCES ================= -->
+  <rect x="430" y="84" width="790" height="140" rx="10" fill="#fff8e1" stroke="#f9a825" stroke-width="2"/>
+  <text x="450" y="108" font-size="14" font-weight="bold" fill="#8d6e63">SHARED account / project — used by BOTH environments</text>
+  <rect x="450" y="122" width="180" height="52" rx="6" fill="#ffffff" stroke="#8d6e63"/>
+  <text x="540" y="144" font-size="13" text-anchor="middle" fill="#263238">GitLab (self-managed)</text>
+  <text x="540" y="161" font-size="11" text-anchor="middle" fill="#546e7a">Git + CI pipelines</text>
+  <rect x="660" y="122" width="180" height="52" rx="6" fill="#ffffff" stroke="#8d6e63"/>
+  <text x="750" y="144" font-size="13" text-anchor="middle" fill="#263238">Container Registry</text>
+  <text x="750" y="161" font-size="11" text-anchor="middle" fill="#546e7a">ECR / Artifact Registry</text>
+  <rect x="870" y="122" width="160" height="52" rx="6" fill="#ffffff" stroke="#8d6e63"/>
+  <text x="950" y="144" font-size="13" text-anchor="middle" fill="#263238">DNS zones</text>
+  <text x="950" y="161" font-size="11" text-anchor="middle" fill="#546e7a">public + private</text>
+  <rect x="1060" y="122" width="140" height="52" rx="6" fill="#ffffff" stroke="#8d6e63"/>
+  <text x="1130" y="144" font-size="13" text-anchor="middle" fill="#263238">VPN endpoint</text>
+  <text x="1130" y="161" font-size="11" text-anchor="middle" fill="#546e7a">engineer access</text>
+  <!-- GitLab -> Registry -->
+  <line x1="630" y1="148" x2="655" y2="148" stroke="#8d6e63" stroke-width="2" marker-end="url(#arrb)"/>
+  <text x="643" y="138" font-size="10" text-anchor="middle" fill="#8d6e63">push</text>
+
+  <!-- ================= PRODUCTION ================= -->
+  <rect x="40" y="280" width="900" height="600" rx="10" fill="#e8f1fb" stroke="#1565c0" stroke-width="2"/>
+  <text x="60" y="306" font-size="15" font-weight="bold" fill="#0d47a1">PRODUCTION environment (multi-AZ, HA)</text>
+
+  <!-- Users -->
+  <rect x="60" y="210" width="120" height="42" rx="6" fill="#263238"/>
+  <text x="120" y="236" font-size="13" text-anchor="middle" fill="#ffffff">Users (HTTPS)</text>
+  <line x1="120" y1="252" x2="120" y2="336" stroke="#37474f" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Request path -->
+  <rect x="60" y="340" width="150" height="56" rx="6" fill="#ffffff" stroke="#1565c0"/>
+  <text x="135" y="363" font-size="13" text-anchor="middle" fill="#263238">External LB</text>
+  <text x="135" y="380" font-size="11" text-anchor="middle" fill="#546e7a">public, TLS</text>
+  <rect x="280" y="340" width="170" height="56" rx="6" fill="#ffffff" stroke="#1565c0"/>
+  <text x="365" y="363" font-size="13" text-anchor="middle" fill="#263238">Frontend</text>
+  <text x="365" y="380" font-size="11" text-anchor="middle" fill="#546e7a">React/nginx · 2–10 (HPA)</text>
+  <rect x="520" y="340" width="140" height="56" rx="6" fill="#ffffff" stroke="#1565c0"/>
+  <text x="590" y="363" font-size="13" text-anchor="middle" fill="#263238">Backend</text>
+  <text x="590" y="380" font-size="11" text-anchor="middle" fill="#546e7a">Go API</text>
+  <rect x="730" y="340" width="180" height="56" rx="6" fill="#e3f2fd" stroke="#0d47a1" stroke-width="2"/>
+  <text x="820" y="363" font-size="13" text-anchor="middle" fill="#263238">PostgreSQL</text>
+  <text x="820" y="380" font-size="11" text-anchor="middle" fill="#546e7a">managed · Multi-AZ HA</text>
+  <line x1="210" y1="368" x2="275" y2="368" stroke="#37474f" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="450" y1="368" x2="515" y2="368" stroke="#37474f" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="483" y="358" font-size="10" text-anchor="middle" fill="#546e7a">/api/*</text>
+  <line x1="660" y1="368" x2="725" y2="368" stroke="#37474f" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="693" y="358" font-size="10" text-anchor="middle" fill="#546e7a">SQL</text>
+
+  <!-- postgres-exporter -->
+  <rect x="740" y="440" width="160" height="40" rx="6" fill="#ffffff" stroke="#6a1b9a"/>
+  <text x="820" y="465" font-size="12" text-anchor="middle" fill="#263238">postgres-exporter</text>
+  <line x1="820" y1="440" x2="820" y2="400" stroke="#37474f" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <!-- Monitoring row -->
+  <rect x="60" y="540" width="850" height="120" rx="8" fill="#f3e9f7" stroke="#6a1b9a" stroke-width="1.5"/>
+  <text x="80" y="562" font-size="13" font-weight="bold" fill="#4a148c">Monitoring (per-environment instances)</text>
+  <rect x="80" y="576" width="180" height="52" rx="6" fill="#ffffff" stroke="#6a1b9a"/>
+  <text x="170" y="598" font-size="13" text-anchor="middle" fill="#263238">Promtail / Alloy</text>
+  <text x="170" y="614" font-size="11" text-anchor="middle" fill="#546e7a">DaemonSet, all pods</text>
+  <rect x="310" y="576" width="120" height="52" rx="6" fill="#ffffff" stroke="#6a1b9a"/>
+  <text x="370" y="606" font-size="13" text-anchor="middle" fill="#263238">Loki</text>
+  <rect x="480" y="576" width="130" height="52" rx="6" fill="#ffffff" stroke="#6a1b9a"/>
+  <text x="545" y="606" font-size="13" text-anchor="middle" fill="#263238">Grafana</text>
+  <rect x="660" y="576" width="150" height="52" rx="6" fill="#ffffff" stroke="#6a1b9a"/>
+  <text x="735" y="606" font-size="13" text-anchor="middle" fill="#263238">Prometheus</text>
+  <line x1="260" y1="602" x2="305" y2="602" stroke="#37474f" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="283" y="592" font-size="10" text-anchor="middle" fill="#546e7a">logs</text>
+  <line x1="480" y1="602" x2="435" y2="602" stroke="#37474f" stroke-width="1.5" marker-end="url(#arr)"/>
+  <line x1="610" y1="602" x2="655" y2="602" stroke="#37474f" stroke-width="1.5" marker-start="url(#arr)"/>
+  <text x="633" y="592" font-size="10" text-anchor="middle" fill="#546e7a">query</text>
+  <!-- Prometheus scrapes -->
+  <line x1="700" y1="576" x2="605" y2="400" stroke="#37474f" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="620" y="490" font-size="10" fill="#546e7a">scrape /prometheus · 15 s</text>
+  <line x1="780" y1="576" x2="812" y2="484" stroke="#37474f" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <!-- Access row -->
+  <rect x="310" y="740" width="160" height="52" rx="6" fill="#ffffff" stroke="#1565c0"/>
+  <text x="390" y="762" font-size="13" text-anchor="middle" fill="#263238">Internal LB</text>
+  <text x="390" y="779" font-size="11" text-anchor="middle" fill="#546e7a">private services</text>
+  <rect x="540" y="740" width="140" height="52" rx="6" fill="#ffffff" stroke="#1565c0"/>
+  <text x="610" y="770" font-size="13" text-anchor="middle" fill="#263238">ArgoCD</text>
+  <!-- Engineers -->
+  <rect x="60" y="745" width="130" height="42" rx="6" fill="#263238"/>
+  <text x="125" y="771" font-size="13" text-anchor="middle" fill="#ffffff">Engineers</text>
+  <line x1="190" y1="766" x2="305" y2="766" stroke="#37474f" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="248" y="756" font-size="10" text-anchor="middle" fill="#546e7a">via VPN</text>
+  <line x1="420" y1="740" x2="530" y2="628" stroke="#37474f" stroke-width="1.5" marker-end="url(#arr)"/>
+  <line x1="400" y1="740" x2="720" y2="628" stroke="#37474f" stroke-width="1.5" marker-end="url(#arr)"/>
+  <line x1="470" y1="766" x2="535" y2="766" stroke="#37474f" stroke-width="1.5" marker-end="url(#arr)"/>
+  <!-- ArgoCD watches GitLab (dashed, control) -->
+  <path d="M 610 740 L 610 700 L 950 700 L 950 260 L 560 260 L 545 178" fill="none" stroke="#8d6e63" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#arrb)"/>
+  <text x="960" y="470" font-size="10" fill="#8d6e63">watches Git (pull) · syncs manifests</text>
+
+  <!-- Registry pulls (dashed) into prod and test -->
+  <path d="M 750 174 L 750 230 L 590 230 L 590 336" fill="none" stroke="#8d6e63" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#arrb)"/>
+  <text x="598" y="252" font-size="10" fill="#8d6e63">image pulls (prod)</text>
+  <path d="M 840 150 L 1210 150 L 1210 496" fill="none" stroke="#8d6e63" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#arrb)"/>
+  <text x="1220" y="300" font-size="10" fill="#8d6e63">image pulls (test)</text>
+  <!-- DNS to Ext LB (dashed) -->
+  <path d="M 950 174 L 950 200 L 135 200 L 135 336" fill="none" stroke="#8d6e63" stroke-width="1" stroke-dasharray="3 4"/>
+  <text x="330" y="194" font-size="10" fill="#8d6e63">public DNS record → external LB</text>
+
+  <!-- ================= TEST ================= -->
+  <rect x="990" y="500" width="470" height="330" rx="10" fill="#e9f6ec" stroke="#2e7d32" stroke-width="2"/>
+  <text x="1010" y="528" font-size="15" font-weight="bold" fill="#1b5e20">TEST environment</text>
+  <text x="1010" y="546" font-size="11" fill="#33691e">scaled-down mirror · spot instances · single-AZ · off-hours shutdown</text>
+  <rect x="1010" y="566" width="210" height="52" rx="6" fill="#ffffff" stroke="#2e7d32"/>
+  <text x="1115" y="588" font-size="13" text-anchor="middle" fill="#263238">App stack</text>
+  <text x="1115" y="604" font-size="11" text-anchor="middle" fill="#546e7a">frontend + backend</text>
+  <rect x="1250" y="566" width="190" height="52" rx="6" fill="#ffffff" stroke="#2e7d32"/>
+  <text x="1345" y="588" font-size="13" text-anchor="middle" fill="#263238">PostgreSQL</text>
+  <text x="1345" y="604" font-size="11" text-anchor="middle" fill="#546e7a">managed · single-AZ</text>
+  <rect x="1010" y="650" width="430" height="52" rx="6" fill="#ffffff" stroke="#6a1b9a"/>
+  <text x="1225" y="672" font-size="13" text-anchor="middle" fill="#263238">Own monitoring stack</text>
+  <text x="1225" y="688" font-size="11" text-anchor="middle" fill="#546e7a">Grafana · Prometheus · Loki · Promtail (separate per requirement)</text>
+  <line x1="1220" y1="592" x2="1245" y2="592" stroke="#37474f" stroke-width="2" marker-end="url(#arr)"/>
+  <!-- ArgoCD syncs test -->
+  <path d="M 680 780 L 1120 780 L 1120 740" fill="none" stroke="#8d6e63" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#arrb)"/>
+  <text x="860" y="772" font-size="10" fill="#8d6e63">ArgoCD sync (test)</text>
+
+  <!-- Legend -->
+  <rect x="40" y="895" width="1420" height="46" rx="8" fill="#ffffff" stroke="#b0bec5"/>
+  <line x1="70" y1="918" x2="120" y2="918" stroke="#37474f" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="130" y="922" font-size="12" fill="#263238">runtime data flow</text>
+  <line x1="280" y1="918" x2="330" y2="918" stroke="#8d6e63" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#arrb)"/>
+  <text x="340" y="922" font-size="12" fill="#263238">deploy-time / control flow</text>
+  <rect x="560" y="906" width="24" height="24" fill="#e8f1fb" stroke="#1565c0"/>
+  <text x="592" y="922" font-size="12" fill="#263238">production</text>
+  <rect x="700" y="906" width="24" height="24" fill="#e9f6ec" stroke="#2e7d32"/>
+  <text x="732" y="922" font-size="12" fill="#263238">test</text>
+  <rect x="800" y="906" width="24" height="24" fill="#fff8e1" stroke="#f9a825"/>
+  <text x="832" y="922" font-size="12" fill="#263238">shared resources</text>
+  <rect x="960" y="906" width="24" height="24" fill="#f3e9f7" stroke="#6a1b9a"/>
+  <text x="992" y="922" font-size="12" fill="#263238">monitoring</text>
+</svg>

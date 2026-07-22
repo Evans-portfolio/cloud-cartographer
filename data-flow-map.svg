@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 980" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrN" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#37474f"/>
+    </marker>
+    <marker id="arrX" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#c62828"/>
+    </marker>
+  </defs>
+
+  <rect width="1500" height="980" fill="#fcfcfa"/>
+  <text x="40" y="42" font-size="24" font-weight="bold" fill="#263238">Cloud Cartographer — Data Flow &amp; Network Analysis</text>
+  <text x="40" y="64" font-size="13" fill="#546e7a">PROD environment, annotated with measured/extrapolated traffic volumes and directions · red = crosses an Availability Zone boundary (billed)</text>
+
+  <!-- Legend -->
+  <g>
+    <line x1="1140" y1="30" x2="1185" y2="30" stroke="#37474f" stroke-width="2" marker-end="url(#arrN)"/>
+    <text x="1193" y="34" font-size="12" fill="#37474f">Same-AZ / in-VPC</text>
+    <line x1="1140" y1="52" x2="1185" y2="52" stroke="#c62828" stroke-width="2" marker-end="url(#arrX)"/>
+    <text x="1193" y="56" font-size="12" fill="#c62828">Cross-AZ (billed)</text>
+  </g>
+
+  <!-- Internet -->
+  <circle cx="110" cy="140" r="30" fill="#e3f2fd" stroke="#1565c0" stroke-width="2"/>
+  <text x="110" y="136" font-size="11" text-anchor="middle" fill="#0d47a1">End</text>
+  <text x="110" y="149" font-size="11" text-anchor="middle" fill="#0d47a1">users</text>
+  <text x="60" y="185" font-size="10" fill="#546e7a">up to 1,000 concurrent</text>
+
+  <!-- AZ-a -->
+  <rect x="330" y="90" width="560" height="260" rx="10" fill="#f1f8e9" stroke="#558b2f" stroke-width="2"/>
+  <text x="350" y="112" font-size="13" font-weight="bold" fill="#33691e">Availability Zone A</text>
+
+  <rect x="350" y="126" width="150" height="50" rx="6" fill="#ffffff" stroke="#558b2f"/>
+  <text x="425" y="146" font-size="12" text-anchor="middle" fill="#1b5e20">External LB</text>
+  <text x="425" y="162" font-size="10" text-anchor="middle" fill="#33691e">public, multi-AZ</text>
+
+  <rect x="540" y="126" width="150" height="50" rx="6" fill="#ffffff" stroke="#558b2f"/>
+  <text x="615" y="146" font-size="12" text-anchor="middle" fill="#1b5e20">frontend</text>
+  <text x="615" y="162" font-size="10" text-anchor="middle" fill="#33691e">React pod, AZ-a</text>
+
+  <rect x="730" y="126" width="140" height="50" rx="6" fill="#ffffff" stroke="#558b2f"/>
+  <text x="800" y="146" font-size="12" text-anchor="middle" fill="#1b5e20">backend</text>
+  <text x="800" y="162" font-size="10" text-anchor="middle" fill="#33691e">Go pod, AZ-a</text>
+
+  <rect x="350" y="210" width="150" height="50" rx="6" fill="#ffffff" stroke="#558b2f"/>
+  <text x="425" y="230" font-size="12" text-anchor="middle" fill="#1b5e20">PostgreSQL</text>
+  <text x="425" y="246" font-size="10" text-anchor="middle" fill="#33691e">primary, AZ-a</text>
+
+  <rect x="540" y="210" width="150" height="50" rx="6" fill="#ffffff" stroke="#558b2f"/>
+  <text x="615" y="230" font-size="12" text-anchor="middle" fill="#1b5e20">Prometheus</text>
+  <text x="615" y="246" font-size="10" text-anchor="middle" fill="#33691e">scrapes, AZ-a</text>
+
+  <rect x="730" y="210" width="140" height="50" rx="6" fill="#ffffff" stroke="#558b2f"/>
+  <text x="800" y="230" font-size="12" text-anchor="middle" fill="#1b5e20">Loki</text>
+  <text x="800" y="246" font-size="10" text-anchor="middle" fill="#33691e">log store, AZ-a</text>
+
+  <!-- AZ-b -->
+  <rect x="330" y="380" width="560" height="180" rx="10" fill="#fce4ec" stroke="#ad1457" stroke-width="2"/>
+  <text x="350" y="402" font-size="13" font-weight="bold" fill="#880e4f">Availability Zone B</text>
+
+  <rect x="350" y="416" width="150" height="50" rx="6" fill="#ffffff" stroke="#ad1457"/>
+  <text x="425" y="436" font-size="12" text-anchor="middle" fill="#880e4f">frontend</text>
+  <text x="425" y="452" font-size="10" text-anchor="middle" fill="#ad1457">React pod, AZ-b</text>
+
+  <rect x="540" y="416" width="150" height="50" rx="6" fill="#ffffff" stroke="#ad1457"/>
+  <text x="615" y="436" font-size="12" text-anchor="middle" fill="#880e4f">backend</text>
+  <text x="615" y="452" font-size="10" text-anchor="middle" fill="#ad1457">Go pod, AZ-b</text>
+
+  <rect x="730" y="416" width="140" height="50" rx="6" fill="#ffffff" stroke="#ad1457"/>
+  <text x="800" y="436" font-size="12" text-anchor="middle" fill="#880e4f">PostgreSQL</text>
+  <text x="800" y="452" font-size="10" text-anchor="middle" fill="#ad1457">standby, AZ-b</text>
+
+  <!-- Promtail daemonset annotation -->
+  <rect x="960" y="90" width="180" height="470" rx="10" fill="#ede7f6" stroke="#5e35b1" stroke-width="2"/>
+  <text x="978" y="112" font-size="13" font-weight="bold" fill="#4527a0">Promtail / Alloy</text>
+  <text x="978" y="128" font-size="10" fill="#4527a0">DaemonSet — 1 pod per node,</text>
+  <text x="978" y="142" font-size="10" fill="#4527a0">both AZs, tails container logs</text>
+  <rect x="980" y="480" width="140" height="50" rx="6" fill="#ffffff" stroke="#5e35b1"/>
+  <text x="1050" y="500" font-size="12" text-anchor="middle" fill="#4527a0">Grafana</text>
+  <text x="1050" y="516" font-size="10" text-anchor="middle" fill="#4527a0">queries both</text>
+
+  <!-- CI/CD path -->
+  <rect x="70" y="640" width="1380" height="150" rx="10" fill="#fff8e1" stroke="#f9a825" stroke-width="2"/>
+  <text x="90" y="664" font-size="13" font-weight="bold" fill="#8d6e63">Shared — CI/CD &amp; log egress path</text>
+  <rect x="90" y="680" width="150" height="50" rx="6" fill="#ffffff" stroke="#8d6e63"/>
+  <text x="165" y="700" font-size="12" text-anchor="middle" fill="#263238">GitLab</text>
+  <text x="165" y="716" font-size="10" text-anchor="middle" fill="#546e7a">Git + CI</text>
+  <rect x="290" y="680" width="150" height="50" rx="6" fill="#ffffff" stroke="#8d6e63"/>
+  <text x="365" y="700" font-size="12" text-anchor="middle" fill="#263238">GitLab Runner</text>
+  <text x="365" y="716" font-size="10" text-anchor="middle" fill="#546e7a">build job</text>
+  <rect x="490" y="680" width="170" height="50" rx="6" fill="#ffffff" stroke="#8d6e63"/>
+  <text x="575" y="700" font-size="12" text-anchor="middle" fill="#263238">Container Registry</text>
+  <text x="575" y="716" font-size="10" text-anchor="middle" fill="#546e7a">image push/pull</text>
+  <rect x="710" y="680" width="150" height="50" rx="6" fill="#ffffff" stroke="#8d6e63"/>
+  <text x="785" y="700" font-size="12" text-anchor="middle" fill="#263238">ArgoCD</text>
+  <text x="785" y="716" font-size="10" text-anchor="middle" fill="#546e7a">sync deploy</text>
+  <rect x="910" y="680" width="170" height="50" rx="6" fill="#ffffff" stroke="#8d6e63"/>
+  <text x="995" y="700" font-size="12" text-anchor="middle" fill="#263238">Object storage</text>
+  <text x="995" y="716" font-size="10" text-anchor="middle" fill="#546e7a">S3/GCS — log archive, 1yr</text>
+  <rect x="1130" y="680" width="230" height="50" rx="6" fill="#ffffff" stroke="#8d6e63"/>
+  <text x="1245" y="700" font-size="12" text-anchor="middle" fill="#263238">Managed backups</text>
+  <text x="1245" y="716" font-size="10" text-anchor="middle" fill="#546e7a">30 daily + PITR, prod DB</text>
+
+  <path d="M 240 705 L 290 705" fill="none" stroke="#37474f" stroke-width="1.6" marker-end="url(#arrN)"/>
+  <path d="M 440 705 L 490 705" fill="none" stroke="#37474f" stroke-width="1.6" marker-end="url(#arrN)"/>
+  <text x="465" y="695" font-size="9" text-anchor="middle" fill="#546e7a">image push</text>
+  <path d="M 660 705 L 710 705" fill="none" stroke="#37474f" stroke-width="1.6" marker-end="url(#arrN)"/>
+  <path d="M 860 705 L 910 705" fill="none" stroke="#37474f" stroke-width="1.6" marker-end="url(#arrN)"/>
+  <text x="885" y="695" font-size="9" text-anchor="middle" fill="#546e7a">~15–20 GB/mo</text>
+  <path d="M 1080 705 L 1130 705" fill="none" stroke="#37474f" stroke-width="1.6" marker-end="url(#arrN)"/>
+
+  <!-- ================= Runtime arrows with labels ================= -->
+  <!-- user -> ELB -->
+  <path d="M 140 140 L 350 150" fill="none" stroke="#37474f" stroke-width="2.4" marker-end="url(#arrN)"/>
+  <text x="200" y="130" font-size="10" fill="#263238">peak ≈101 req/s · ~100 GB/mo egress</text>
+
+  <!-- ELB -> frontend AZ-a -->
+  <path d="M 500 150 L 540 150" fill="none" stroke="#37474f" stroke-width="2" marker-end="url(#arrN)"/>
+  <!-- ELB -> frontend AZ-b (cross-AZ, red) -->
+  <path d="M 400 176 C 380 300 380 380 400 416" fill="none" stroke="#c62828" stroke-width="2" marker-end="url(#arrX)"/>
+
+  <!-- frontend -> backend, both AZ -->
+  <path d="M 690 150 L 730 150" fill="none" stroke="#37474f" stroke-width="1.8" marker-end="url(#arrN)"/>
+  <path d="M 690 440 L 730 440" fill="none" stroke="#37474f" stroke-width="1.8" marker-end="url(#arrN)"/>
+
+  <!-- backend AZ-a -> postgres primary (same AZ) -->
+  <path d="M 750 176 C 700 190 500 190 425 210" fill="none" stroke="#37474f" stroke-width="1.8" marker-end="url(#arrN)"/>
+  <text x="560" y="196" font-size="9" fill="#546e7a">same-AZ, latency-critical</text>
+  <!-- backend AZ-b -> postgres primary (cross-AZ, red) -->
+  <path d="M 690 428 C 500 350 460 300 440 260" fill="none" stroke="#c62828" stroke-width="1.8" marker-end="url(#arrX)"/>
+  <text x="500" y="330" font-size="9" fill="#c62828">cross-AZ write path</text>
+
+  <!-- postgres primary -> standby (replication, cross-AZ, red) -->
+  <path d="M 425 260 C 425 320 700 380 800 416" fill="none" stroke="#c62828" stroke-width="1.8" marker-end="url(#arrX)"/>
+  <text x="560" y="345" font-size="9" fill="#c62828">sync replication, cross-AZ</text>
+
+  <!-- prometheus scrapes (both AZ + registry etc) -->
+  <path d="M 690 236 L 730 220" fill="none" stroke="#37474f" stroke-width="1.4" marker-end="url(#arrN)"/>
+  <text x="700" y="270" font-size="9" fill="#546e7a">scrape, 15s interval</text>
+  <path d="M 615 260 C 615 340 615 400 620 416" fill="none" stroke="#37474f" stroke-width="1.4" marker-end="url(#arrN)"/>
+
+  <!-- promtail -> loki -->
+  <path d="M 960 200 L 870 236" fill="none" stroke="#5e35b1" stroke-width="1.6" marker-end="url(#arrN)"/>
+  <text x="895" y="200" font-size="9" fill="#4527a0">log ship</text>
+  <path d="M 960 480 L 700 445" fill="none" stroke="#5e35b1" stroke-width="1.6" marker-end="url(#arrN)"/>
+
+  <!-- grafana queries -->
+  <path d="M 1000 505 C 900 470 800 300 780 260" fill="none" stroke="#5e35b1" stroke-width="1.2" stroke-dasharray="3,3" marker-end="url(#arrN)"/>
+
+  <!-- Footnote: key numbers -->
+  <rect x="70" y="820" width="1360" height="130" rx="8" fill="#eceff1" stroke="#607d8b"/>
+  <text x="90" y="844" font-size="13" font-weight="bold" fill="#263238">Measured / extrapolated volumes (from baseline load test → prod scale)</text>
+  <text x="90" y="866" font-size="11" fill="#37474f">• External: peak ≈101 req/s at the load balancer under 200-VU test; ~100 GB/month internet egress assumed at 1,000-user diurnal scale.</text>
+  <text x="90" y="884" font-size="11" fill="#37474f">• Internal (east-west): Prometheus scrapes every target on a 15s interval; Promtail→Loki log shipping ~15–20 GB/month compressed.</text>
+  <text x="90" y="902" font-size="11" fill="#c62828">• Cross-AZ (billed ~$0.01/GB/direction on AWS): backend↔standby-AZ frontend, DB sync replication, LB→AZ-b frontend — modeled at 50 GB/month.</text>
+  <text x="90" y="922" font-size="11" fill="#37474f">• Latency-sensitive: backend↔database (every request path, same-AZ primary). Bandwidth-tolerant: log shipping, CI image pushes — neither internet-facing.</text>
+</svg>
