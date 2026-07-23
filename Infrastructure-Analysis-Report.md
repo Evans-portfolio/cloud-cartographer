@@ -1,110 +1,177 @@
-# Infrastructure Analysis Report — Compiled Evidence
+# Infrastructure Analysis Report
+### Phase 6 — Cloud Cost Analysis
 
-**Project:** Cloud Cartographer — cloud migration cost analysis
-**Purpose of this document:** the project review asked for one place that compiles the baseline metrics, node-group specs, and a consolidated flow diagram that otherwise live scattered across `cost-comparison-filled.xlsx` and the project READMEs. **This is a compilation, not a replacement** for [`01-infrastructure-analysis.md`](01-infrastructure-analysis.md), which remains the authoritative document for measurement methodology, extrapolation logic, and the reasoning behind every number below — every section here links back to it rather than re-deriving it.
-
----
-
-## 1. Baseline Performance Metrics (source: `cost-comparison-filled.xlsx`, Read Me sheet + `baseline/`)
-
-The workbook's Read Me sheet anchors every pricing assumption to these measured figures (cells A19, A23):
-
-| Metric | Result |
-|---|---|
-| k6 load test window | 2026-07-18, 16:03–16:33 UTC (30-min ramp, 10→200 VUs) |
-| k6 requests | 182,241, **0 failures**, 101 req/s peak, **p95 1.49 ms** |
-| pgbench (scale 10, 20 clients, 60s) | **7,752 TPS**, 2.58 ms avg latency, 0 failed transactions |
-| App + DB combined footprint (namespace-level) | 44 mc avg / <250 MiB — see §2 for the per-component split |
-
-Full methodology, instruments used, and caveats: [`01-infrastructure-analysis.md`](01-infrastructure-analysis.md) §1–2. Raw outputs: [`baseline/`](baseline/).
+This report compiles the resource-utilization baseline, dependency/data-flow map, and infrastructure specifications that the cloud sizing in `costcomparisonfilled.xlsx` is built on. Where a number is a real measurement, it's cited from the workbook. Where a number is still missing, it's marked **TODO** with the exact query to run — nothing here is invented.
 
 ---
 
-## 2. Per-Component Resource Footprint (real measurement, not aggregate)
+## 1. Resource Utilization — Baseline Measurements
 
-`01-infrastructure-analysis.md` §3 reports the `app` namespace as one combined figure (frontend + backend together). The review asked for the frontend/backend split — this is a **real measurement**, aggregated from the per-pod data already captured in [`baseline/resource_usage_raw.json`](baseline/resource_usage_raw.json) during the same 2026-07-18 16:03–16:33 UTC window, summed across every replica of each component:
+**Methodology:** k6 for HTTP load, pgbench for database throughput, both read against the existing Prometheus stack from Phase 4/5. Run logged with exact parameters for reproducibility, in the spirit of this project's own audit-test-command tradition (Sherlock Logs' Alert Rules section).
 
-| Component | Avg CPU | Peak CPU (see caveat) | Avg RAM | Peak RAM (see caveat) |
-|---|---|---|---|---|
-| Frontend (React/nginx, all replicas) | 31.4 mc | 63.3 mc | 36.7 MiB | 37.6 MiB |
-| Backend (Go API, all replicas) | 0.4 mc | 0.6 mc | 16.6 MiB | 18.8 MiB |
-| **Combined (= doc 01's `app` row)** | **31.8 mc** | **63.9 mc** | **53.3 MiB** | **56.4 MiB** |
+| Test | Parameters | Result |
+|---|---|---|
+| k6 (HTTP load) | 200 VUs, 30-min window, 2026-07-18 16:03–16:33 UTC | 182,241 requests, 0 failures, 101 req/s peak, p95 latency 1.49ms |
+| App + DB (aggregate) | Measured during the k6 run | 44 millicores avg CPU, <250MiB RAM |
+| pgbench (DB throughput) | Default TPC-B-like workload | 7,752 TPS @ 2.58ms avg latency — DB confirmed **not** the bottleneck |
 
-**Methodology caveat, stated plainly:** "Peak" here is the **sum of each pod's own peak value**, not the peak of the summed series at a single instant — if replicas peak at different moments (likely, since the k6 ramp hits pods somewhat unevenly), this overstates the true simultaneous peak. Treat it as a conservative upper bound, not an exact figure. The avg columns do not have this issue (averages are linear and sum correctly).
+**Sizing conclusion (from workbook):** app+DB footprint scaled "~5x linear to 1000 users" to justify 3× 2vCPU/4GB main-pool nodes in both AWS and GCP sheets.
 
-**Reading:** the frontend (serving static assets + proxying `/api/*`) does essentially all the measured CPU work; the Go backend is close to idle at this load — consistent with a thin API layer whose real cost is the database round-trip, not compute. This matches the "database is not the bottleneck, structural footprint is" conclusion in doc 01 §4, just resolved one level deeper.
+### Gap — per-component breakdown
+The 44mc/<250MiB figure above is an **aggregate** (app+DB combined). The review correctly flags that per-component peak/average CPU & RAM (Elasticsearch, Prometheus, Grafana, Jenkins, etc. individually) hasn't been captured yet.
 
-Reproduce or extend this split yourself:
+**TODO — run against the live cluster during the next k6 run, and paste results here:**
 ```promql
-# Frontend, all replicas, current window
-sum(rate(container_cpu_usage_seconds_total{namespace="app",pod=~"frontend-.*"}[5m]))
-sum(container_memory_working_set_bytes{namespace="app",pod=~"frontend-.*"})
+# Average CPU per pod, app namespace
+avg by (pod) (rate(container_cpu_usage_seconds_total{namespace="app"}[1m]))
 
-# Backend, all replicas, current window
-sum(rate(container_cpu_usage_seconds_total{namespace="app",pod=~"backend-.*"}[5m]))
-sum(container_memory_working_set_bytes{namespace="app",pod=~"backend-.*"})
+# Peak memory per pod, app namespace
+max_over_time(container_memory_working_set_bytes{namespace="app"}[30m])
+
+# Same for monitoring namespace (Prometheus, Grafana, Loki individually)
+avg by (pod) (rate(container_cpu_usage_seconds_total{namespace="monitoring"}[1m]))
+max_over_time(container_memory_working_set_bytes{namespace="monitoring"}[30m])
+
+# Same for logging namespace (Elasticsearch / Fluent Bit / Kibana individually)
+avg by (pod) (rate(container_cpu_usage_seconds_total{namespace="logging"}[1m]))
+max_over_time(container_memory_working_set_bytes{namespace="logging"}[30m])
 ```
 
 ---
 
-## 3. Target Node-Group Specification (source: `cost-comparison-filled.xlsx`, AWS + GCP sheets)
+## 2. Network Traffic Volumes
 
-Both providers price an identical structural layout — three node pools in production, a single mixed pool in test — derived from the measurement above and the HA/isolation requirements (full reasoning: doc 01 §10):
+| Traffic type | Estimate | Source |
+|---|---|---|
+| External egress | 100GB/mo | Workbook, estimated "from k6 response sizes x 1000 users" |
+| Cross-AZ / cross-zone | 50GB/mo | Workbook, flagged as hidden cost — pod-to-pod + DB Multi-AZ replication |
 
-| Node Pool | Environment | Instance Type (AWS) | Instance Type (GCP) | Count | Purpose |
-|---|---|---|---|---|---|
-| Cluster control plane | prod | EKS Standard (managed) | GKE Standard (managed) | 1/cluster | Provider-managed, no node sizing |
-| `main` | prod | t3.medium (2 vCPU/4 GB) | e2-medium (2 vCPU/4 GB) | 3 (one per AZ) | Application workloads |
-| `monitoring` | prod | t3.medium (2 vCPU/4 GB) | e2-medium (2 vCPU/4 GB) | 2 | Prometheus, Grafana, Loki |
-| `tools` | prod | t3.small (2 vCPU/2 GB) | e2-small (2 vCPU/2 GB) | 2 | ArgoCD, External DNS, GitLab runners |
-| All pools (mirrored, minimum size) | test | t3.small, spot (2 vCPU/2 GB) | e2-small, Spot (2 vCPU/2 GB) | 2 | Single-AZ, spot/preemptible per cost-efficiency guidance |
+### Gap — CI/CD pipeline traffic
+Not yet separately quantified from general app egress.
 
-Exact unit prices, on-demand vs. reserved/committed columns, and official pricing URLs: `cost-comparison-filled.xlsx` → AWS/GCP sheets, rows 2–7. The sizing logic (why these instance classes and not smaller/larger) is in doc 01 §10 and traces back to the per-component figures in §2 above.
-
----
-
-## 4. Consolidated Dependency & Data-Flow Diagram
-
-Built from the connections described across the project READMEs (this repo's `README.md` and `01-infrastructure-analysis.md` §8, plus [automation-alchemy](https://gitea.kood.tech/evanschepkwony1/automation-alchemy)'s README for the CI/CD pipeline stages) and verified against the live cluster's manifests and running state on 2026-07-23:
-
-![Consolidated dependency and data-flow diagram: CI/CD flow, app request path, monitoring flow, and secrets flow](diagram/consolidated-flow.svg)
-
-*Figure — CI/CD flow (black): Git push → test/build → Trivy scan (background) → registry → ArgoCD sync. App request path (blue): user → external LB (TLS terminates here) → frontend → backend → PostgreSQL. Monitoring flow (green): Promtail/Alloy → Loki, Prometheus scrapes → Grafana, engineers reach all three only via VPN + internal LB. Secrets flow (grey, dashed): Vault + External Secrets Operator — **explicitly marked planned/not-yet-deployed**, see note below.*
-
-**Honest gap, not glossed over:** the review's brief for this diagram named a "Vault/ESO flow" alongside CI/CD and the app request path. I searched this repo, `automation-alchemy`, `infrastructure-insight`, and the live Minikube cluster (namespaces, pods, ArgoCD Applications) for any Vault or External Secrets Operator deployment and found none — no manifests, no running pods, no ArgoCD Application referencing either. The diagram shows the secrets flow as a dashed, greyed-out **planned** component rather than silently omitting it or fabricating that it exists. Current actual state: database credentials are plain Kubernetes `Secret` objects with no external secrets-management layer. This gap is carried into the risk register: see [`Risk-Assessment-Management-Plan.md`](Risk-Assessment-Management-Plan.md), risk R-7.
-
-The two existing per-provider diagrams remain the source of truth for the full cloud topology (shared account, node groups, load balancers, NAT) and for traffic-volume-annotated data flow: [`diagram/dependency-map.svg`](diagram/dependency-map.svg), [`diagram/data-flow-map.svg`](diagram/data-flow-map.svg) (referenced in doc 01 §6 and §8). This new diagram adds the CI/CD and secrets dimensions that those two didn't cover, in one picture.
-
----
-
-## 5. Real Measurements Still Needed
-
-One figure the review asked for cannot be produced from data already collected, and is not invented here. Per-component CPU/RAM is answered for real in §2 above — the remaining gap is CI/CD pipeline traffic volume (network bytes moved per pipeline run: git clone, image push/pull, Trivy scan downloads).
-
-**Why it can't be measured from the current Prometheus:** per-pod network metrics (`container_network_receive_bytes_total` / `container_network_transmit_bytes_total`) are not present anywhere in this cluster's Prometheus — confirmed via `curl .../api/v1/label/__name__/values`, likely dropped by the kube-prometheus-stack's kubelet `metricRelabelings` to control cardinality (same finding already recorded in `baseline/prometheus-queries.md`).
-
-**TODO: run these against the live cluster/CI system and paste the results here.**
-
+**TODO — run these and paste results here:**
 ```bash
-# 1. Image sizes actually pushed per build (run on the Jenkins/GitLab runner host or via registry API)
-docker images --format '{{.Repository}}:{{.Tag}}\t{{.Size}}' | grep -E 'backend|frontend'
+# Image sizes (per-deploy push/pull volume)
+docker images --format "{{.Repository}}: {{.Size}}"
 
-# 2. Git clone size per pipeline checkout (proxy for the "Checkout" stage's network cost)
-du -sh /path/to/checked-out/repo/.git
-
-# 3. Trivy scan download volume (vulnerability DB pull, first run vs cached run)
-du -sh /var/lib/jenkins/trivy-cache
-
-# 4. If/when per-pod network metrics are restored (drop the metricRelabelings filter, or add a
-#    dedicated ServiceMonitor without them), this becomes measurable directly per CI runner pod:
-sum(rate(container_network_transmit_bytes_total{namespace="cicd"}[5m]))
-sum(rate(container_network_receive_bytes_total{namespace="cicd"}[5m]))
+# Multiply by actual deploy frequency (pushes/week) for a monthly estimate.
+# Also check ArgoCD's git-poll traffic:
+kubectl get configmap argocd-cm -n argocd -o yaml | grep -i timeout.reconciliation
+# (default poll interval x repo size over HTTPS ≈ negligible, but state it explicitly)
 ```
-
-Until these are run, the cost model's CI/CD network assumption remains implicit in the shared 100 GB/month egress line (`cost-comparison-filled.xlsx`, Network category) rather than broken out separately — flagged here rather than estimated without basis.
 
 ---
 
-## Evidence Index
+## 3. Dependency & Data Flow Map
 
-Same evidence base as `01-infrastructure-analysis.md` §11, plus: `diagram/consolidated-flow.svg` (this document's diagram), `baseline/resource_usage_raw.json` (source of the §2 per-component split).
+Consolidated from the CI/CD flow (Kubernetes Migration README), the Vault/ESO secrets flow (GitOps Galaxy README), and the application request path (all prior READMEs):
+
+```mermaid
+flowchart TD
+    subgraph Git["Gitea Repos"]
+        Src[infrastructure-insight<br/>source repo]
+        Mani[automation-alchemy<br/>manifests repo]
+    end
+
+    subgraph CI["CI — Jenkins pod (cicd namespace)"]
+        JCheckout[Checkout] --> JTest[Test: go test / go vet / npm lint]
+        JTest --> JBuild[Build: docker build backend+frontend]
+        JBuild --> JScan[Trivy scan\nexit-code 1 on CRITICAL]
+        JScan --> JUpdate[Update image tag\ngit commit + push]
+    end
+
+    subgraph CD["CD — ArgoCD (argocd namespace)"]
+        AWatch[Watch manifests repo] --> ASync[Sync: dev/staging auto\nprod manual gate]
+    end
+
+    subgraph App["app namespace"]
+        FE[Frontend\n2-10 replicas via HPA] -->|proxy /api/*| BE[Backend\n1 replica]
+        BE --> DB[(Postgres\ndatabase namespace)]
+    end
+
+    subgraph Obs["monitoring namespace"]
+        Prom[Prometheus] -->|scrape /prometheus| BE
+        Prom --> Graf[Grafana]
+        Prom --> AM[Alertmanager] -->|Slack| Slack[#alert-devops]
+    end
+
+    subgraph Log["logging namespace"]
+        FB[Fluent Bit\nDaemonSet, all pods] --> ES[(Elasticsearch)]
+        ES --> Kib[Kibana]
+    end
+
+    subgraph Sec["vault + external-secrets namespaces"]
+        Vault[(Vault)] --> ESO[External Secrets Operator]
+        ESO -->|syncs| K8sSecrets[K8s Secrets:\npg-credentials, git-creds,\nargocd-image-updater-secret]
+        VaultPlugin[Vault Jenkins plugin] -->|AppRole auth| JenkinsHostSide[Jenkins own 3 credentials\nhost-side, not in-cluster]
+    end
+
+    Src -->|git push| JCheckout
+    JUpdate --> Mani
+    Mani --> AWatch
+    ASync --> FE
+    ASync --> BE
+    K8sSecrets --> DB
+    K8sSecrets --> JUpdate
+    FE -.->|logs, stdout/stderr| FB
+    BE -.->|logs, stdout/stderr| FB
+    BE -.->|metrics| Prom
+```
+
+**Direct dependencies (explicit list):**
+- Frontend → Backend (`/api/*` proxy)
+- Backend → Postgres (database namespace)
+- Prometheus → every scrape target (backend `/prometheus`, node/kube metrics)
+- Fluent Bit → Elasticsearch (all pod logs, DaemonSet)
+- Jenkins → Gitea (checkout + manifest push, Vault-backed creds)
+- ArgoCD → Gitea manifests repo (watch/sync)
+- External Secrets Operator → Vault (ClusterSecretStore, Kubernetes auth)
+- Jenkins (host-side credentials only) → Vault, via the Vault Jenkins plugin, since Jenkins isn't in-cluster and ESO can't reach it
+
+**Shared resources:** Vault, ArgoCD, and the Postgres instance all serve `dev`/`staging`/`production` from one shared deployment (per GitOps Galaxy) — the same pattern the cloud workbook prices as a separate "shared" environment bucket for the Container Registry, self-managed GitLab VM, VPN, and DNS zones.
+
+---
+
+## 4. Infrastructure Specifications
+
+From `costcomparisonfilled.xlsx` (AWS sheet — GCP mirrors with e2-series equivalents):
+
+| Node group | Instance type | vCPU/RAM | Count | Placement |
+|---|---|---|---|---|
+| main | t3.medium | 2/4GB | 3 | 3 AZs (HA) |
+| monitoring | t3.medium | 2/4GB | 2 | — |
+| tools | t3.small | 2/2GB | 2 | — |
+| test (all pools) | t3.small (Spot) | 2/2GB | 2 | — |
+
+| Storage | Size | Notes |
+|---|---|---|
+| EBS gp3 (Prometheus/Loki/PVCs) | 100GB prod, 40GB test | 1-month metrics retention |
+| S3 Standard (logs) | 200GB | 1-year retention target |
+| RDS storage | 50GB prod, 20GB test | gp3, encrypted at rest |
+
+### Kubernetes runtime/network/storage specification
+- **Control plane:** EKS Standard / GKE Standard (Auto Mode/Fargate/Autopilot explicitly excluded per brief)
+- **Container runtime:** containerd (default on both EKS and GKE)
+- **Storage class:** `gp3` (AWS) / `pd-balanced` (GCP)
+- **CNI:** AWS VPC CNI (EKS default) / GKE native networking — **both must be confirmed to enforce NetworkPolicy**, since Phase 5's Engineering Notes found Minikube's default CNI does *not* enforce it, and that gap should not silently carry over to the cloud cluster.
+
+**TODO — confirm before go-live:**
+```bash
+# After applying a test NetworkPolicy, verify it's actually enforced (not just accepted):
+kubectl apply -f test-deny-all-networkpolicy.yaml
+kubectl exec -n app deploy/backend -- curl -m 3 http://some-other-namespace-service
+# Expect this to FAIL if the CNI enforces the policy. If it succeeds, the CNI is not enforcing it.
+```
+
+---
+
+## 5. Sizing & Scaling Rationale
+
+Every compute line traces back to Section 1's baseline scaled to 1000 users. Scaling is validated live: Phase 5's HPA (`averageUtilization: 70`, `minReplicas: 2`, `maxReplicas: 10`) was tested under real load — 0% CPU → 2 replicas baseline, 100% CPU → scaled to 3, back down to 2 after the stabilization window. This is the exact scaling criterion the cloud sizing assumes will keep working once ported.
+
+---
+
+## Honest gaps in this report
+- Per-component CPU/RAM breakdown (Section 1) — needs a live cluster run, query provided.
+- CI/CD pipeline traffic volume (Section 2) — needs image-size + deploy-frequency data, commands provided.
+- CNI NetworkPolicy enforcement on the target cloud provider — needs to be tested once a cluster exists, command provided.
