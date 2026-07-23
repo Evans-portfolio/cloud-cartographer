@@ -13,18 +13,21 @@ This phase produces documents, not deployments: the running infrastructure from 
 | Shared resources | €119 | €41 |
 | **Total** | **€655** | **€436** |
 
-**GCP is ~33% cheaper for this workload**, driven by regional Cloud NAT (vs. per-AZ NAT gateways), the GKE free-tier cluster credit, and a self-managed VPN — while AWS wins the HA-database category outright. Full reasoning, caveats, and recommendation: [`docs/03-cost-analysis.md`](docs/03-cost-analysis.md).
+**GCP is ~33% cheaper for this workload**, driven by regional Cloud NAT (vs. per-AZ NAT gateways), the GKE free-tier cluster credit, and a self-managed VPN — while AWS wins the HA-database category outright. Full reasoning, caveats, and recommendation: [`03-cost-analysis.md`](03-cost-analysis.md).
 
 ## Deliverables
 
 | # | Document | Contents |
 |---|---|---|
-| 1 | [`docs/01-infrastructure-analysis.md`](docs/01-infrastructure-analysis.md) | Measured resource utilization (CPU/RAM/disk/network), load-test results, extrapolation to 1,000 users, bottleneck analysis, dependency maps, security requirements mapping, full target specification |
-| 2 | [`docs/02-provider-comparison.md`](docs/02-provider-comparison.md) | Provider selection rationale, service mapping AWS↔GCP, free-tier analysis, pricing-model comparison, GitLab managed-vs-self-managed, hidden costs, structural asymmetries |
-| 3 | [`docs/03-cost-analysis.md`](docs/03-cost-analysis.md) | Full implementation costing, monthly breakdown by component, what drives the €200/month gap, hidden cost lines, optimization headroom, recommendation |
-| 4 | [`docs/04-risk-assessment.md`](docs/04-risk-assessment.md) | Budgets and alert thresholds, resource optimization strategy (spot, off-hours, commitments), risk mitigation, tagging strategy |
-| — | [`costs/cost-comparison.xlsx`](costs/cost-comparison.xlsx) | The cost model: ~28 line items per provider × test/prod/shared, on-demand vs. reserved, formula-driven totals, official pricing URL per line |
-| — | [`diagrams/`](diagrams/) | Dependency map and data-flow map (Excalidraw sources + PNG exports) |
+| 1 | [`01-infrastructure-analysis.md`](01-infrastructure-analysis.md) | Measured resource utilization (CPU/RAM/disk/network), load-test results, extrapolation to 1,000 users, bottleneck analysis, dependency maps, security requirements mapping, full target specification |
+| 2 | [`02-provider-comparison.md`](02-provider-comparison.md) | Provider selection rationale (incl. why AWS+GCP over Azure, §1), service mapping AWS↔GCP, free-tier analysis, pricing-model comparison, GitLab managed-vs-self-managed, hidden costs, structural asymmetries |
+| 3 | [`03-cost-analysis.md`](03-cost-analysis.md) | Full implementation costing, monthly breakdown by component, what drives the €200/month gap, hidden cost lines, optimization headroom, recommendation |
+| 4 | [`04-risk-assessment.md`](04-risk-assessment.md) | Budgets and alert thresholds, resource optimization strategy (spot, off-hours, commitments), risk mitigation, tagging strategy |
+| 5 | [`05-cost-control-operations.md`](05-cost-control-operations.md) | Executable billing-alert spec (mirrors the Phase 4 `NodeHighMemory` alert format), monthly review cadence, automated cleanup policy, cloud post-deploy testing checklist (modeled on Phase 3's `verify.sh`, includes the NetworkPolicy-enforcement check) |
+| — | [`Infrastructure-Analysis-Report.md`](Infrastructure-Analysis-Report.md) | Compiled cross-reference: baseline metrics + node-group specs pulled from the workbook, real per-component (frontend/backend) resource split, consolidated CI/CD + app + monitoring + secrets flow diagram, TODO list for measurements that need a live cluster |
+| — | [`Risk-Assessment-Management-Plan.md`](Risk-Assessment-Management-Plan.md) | Risk register table (risk / likelihood / impact / mitigation / owner) — current-state operational risks verified against the live infrastructure, not just the target design |
+| — | [`cost-comparison-filled.xlsx`](cost-comparison-filled.xlsx) | The cost model: AWS/GCP/Summary sheets plus a consolidated **Hidden Costs & Free Tier** sheet — on-demand vs. reserved, formula-driven totals, official pricing URL per line |
+| — | [`diagram/`](diagram/) | Dependency map, data-flow map, and the consolidated CI/CD + app + monitoring + secrets flow diagram (plain SVG) |
 
 ## Evidence — Performance Baseline
 
