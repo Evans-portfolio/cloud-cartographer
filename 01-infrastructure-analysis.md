@@ -80,6 +80,10 @@ Internal (east-west) traffic consists of frontend→backend API calls, backend�
 
 Latency-sensitive relationships, in descending order of sensitivity: backend↔database (every user request path; must be same-region, ideally same-AZ primary), frontend↔backend (user-facing), Prometheus↔targets (tolerant; 15 s scrape interval). Bandwidth-intensive relationships: Promtail→Loki log shipping and the CI pipeline's image pushes to the registry — both tolerant of latency, neither internet-facing.
 
+![Data flow map: traffic volumes and directions across the production topology](../diagrams/data-flow-map.svg)
+
+*Figure 1 — Data flow map, prod environment. Arrows carry the measured/extrapolated volumes above; red arrows mark traffic that crosses an Availability Zone boundary and is therefore billed (DB replication, cross-AZ backend calls, LB routing to the AZ-b frontend replica) — this is the basis for the 50 GB/month cross-AZ line item in the cost model.*
+
 ---
 
 ## 7. Bottlenecks, Constraints, and Scaling Limitations
@@ -94,7 +98,13 @@ The components requiring the most resources, in order, are the observability sta
 
 ## 8. Dependency and Data-Flow Maps
 
-The full diagrams are maintained in Excalidraw and exported to `diagrams/dependency-map.png` and `diagrams/data-flow-map.png`. The dependency structure they render is:
+The full diagrams are committed as editable SVGs at `diagrams/dependency-map.svg` and `diagrams/data-flow-map.svg` (plain SVG, not an Excalidraw export — opens and edits cleanly in Figma or Excalidraw's Open dialog alike). The dependency map is reproduced below; the data-flow map, annotated with measured traffic volumes, appears in §6.
+
+![Service dependency map: shared account, test and prod clusters, node groups, and every direct dependency](../diagrams/dependency-map.svg)
+
+*Figure 2 — Service dependency map. Solid arrows = runtime dependency; dashed arrows = deploy-time/control flow. The shared account/project (GitLab, Container Registry, public/private DNS, VPN gateway) sits above both environment clusters, each broken into its `main`, `monitoring`, and `tools` node groups per the requirements.*
+
+The same structure, in text form for quick reference:
 
 ```
 Users ──HTTPS──▶ External LB ──▶ Frontend (React/nginx)
@@ -134,7 +144,7 @@ The migration-sensitive dependencies — the ones "most likely to throw a tantru
 
 Derived from the measurements above and the structural requirements. Instance types are the smallest that satisfy HA and overhead constraints; the cost workbook (`costs/cost-comparison.xlsx`) prices exactly this specification.
 
-**Kubernetes.** One EKS/GKE **Standard** cluster per environment (managed Auto/Autopilot modes excluded per requirements). Production runs three node groups with horizontal autoscaling enabled: `main` — 3 × t3.medium / e2-medium (2 vCPU, 4 GB), one per AZ across three AZs; `monitoring` — 2 × t3.medium / e2-medium (Prometheus, Grafana, Loki); `tools` — 2 × t3.small / e2-small (ArgoCD, External DNS, GitLab k8s runners). The test cluster mirrors the pool structure at minimum size on 2 × spot/preemptible t3.small / e2-small, single-AZ, as the requirements' cost-efficiency guidance directs, with off-hours shutdown as a further optimization.
+**Kubernetes.** One EKS/GKE **Standard** cluster per environment (managed Auto/Autopilot modes excluded per requirements). Container runtime is **containerd** on both providers — the managed default for EKS and GKE node images, so no additional configuration is required. Production runs three node groups with horizontal autoscaling enabled: `main` — 3 × t3.medium / e2-medium (2 vCPU, 4 GB), one per AZ across three AZs; `monitoring` — 2 × t3.medium / e2-medium (Prometheus, Grafana, Loki); `tools` — 2 × t3.small / e2-small (ArgoCD, External DNS, GitLab k8s runners). The test cluster mirrors the pool structure at minimum size on 2 × spot/preemptible t3.small / e2-small, single-AZ, as the requirements' cost-efficiency guidance directs, with off-hours shutdown as a further optimization.
 
 **Database.** Production: managed PostgreSQL, db.t4g.small Multi-AZ (AWS) / db-custom-1-3840 with HA (GCP), 50 GB gp3/SSD storage, 30 daily backups retained, PITR enabled, 7 days of logs retained. Test: db.t4g.micro / db-g1-small single-AZ with 7-day backup retention (judgment call: enough to recover from accidents in test, without prod-grade cost). Measured basis: 12 mc / 178 MiB at load, 7,752 TPS engine headroom — the smallest HA-capable tier carries the workload with two orders of magnitude of margin.
 
